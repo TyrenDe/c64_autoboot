@@ -1,0 +1,86 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "type": "vs64",
+            "action": "rebuild",
+            "label": "build project"
+        },
+        {
+            "label": "build game.prg",
+            "type": "shell",
+            "command": "java",
+            "args": [
+                "-jar",
+                "${env:KICKASS_HOME}\\KickAss.jar",
+                "-odir",
+                "${workspaceFolder}\\build",
+                "-o",
+                "${workspaceFolder}\\build\\game.prg",
+                "${workspaceFolder}\\src\\game.asm"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "build all prgs",
+            "dependsOn": [
+                "build project",
+                "build game.prg"
+            ],
+            "dependsOrder": "parallel",
+            "problemMatcher": []
+        },
+        {
+            "label": "build d64",
+            "type": "shell",
+            "dependsOn": "build all prgs",
+            "dependsOrder": "sequence",
+            "command": "${env:VICE_HOME}\\bin\\c1541.exe",
+            "args": [
+                "-format",
+                "thegame,01",
+                "d64",
+                "${workspaceFolder}\\build\\thegame.d64",
+                "-write",
+                "${workspaceFolder}\\build\\autoboot.prg",
+                "autoboot",
+                "-write",
+                "${workspaceFolder}\\build\\game.prg",
+                "game"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "c64: mount d64",
+            "type": "shell",
+            "command": "curl.exe",
+            "args": [
+                "--fail",
+                "--silent",
+                "--show-error",
+                "--request",
+                "POST",
+                "--header",
+                "Content-Type: application/octet-stream",
+                "--header",
+                "Content-Disposition: attachment; filename=thegame.d64",
+                "--data-binary",
+                "@${workspaceFolder}\\build\\thegame.d64",
+                "http://${input:c64Host}/v1/drives/a:mount?type=d64"
+            ],
+            "problemMatcher": []
+        }
+    ],
+    "inputs": [
+        {
+            "id": "c64Host",
+            "type": "promptString",
+            "description": "Ultimate host name or IP address",
+            "default": "c64"
+        }
+    ]
+}

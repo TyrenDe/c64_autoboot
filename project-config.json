@@ -1,0 +1,13 @@
+{
+    "name": "autoboot",
+    "description": "Autoboot Demo",
+    "toolkit": "kick",
+    "sources": [
+        "src/autoboot.asm"
+    ],
+    "build": "debug",
+    "definitions": [],
+    "includes": [],
+    "args": [],
+    "compiler": ""
+}
